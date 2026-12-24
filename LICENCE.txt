@@ -1,0 +1,22 @@
+FAHM - LICENCE
+Copyright (c) 2026 l'auteur de Fahm. Tous droits réservés.
+
+Fahm est un projet gratuit et sans but lucratif.
+L'utiliser gratuitement, pour apprendre, est autorisé.
+
+Sans accord écrit de l'auteur, il est interdit de :
+- vendre l'application, ou en faire payer l'accès, en tout ou en partie ;
+- la publier sous un autre nom ou se présenter comme son auteur ;
+- la copier, la modifier ou la redistribuer ;
+- y ajouter de la publicité, un abonnement ou des achats.
+
+CONTENUS QUI N'APPARTIENNENT PAS A L'AUTEUR
+Cette licence ne porte que sur le code, l'organisation des leçons et les textes propres à Fahm.
+Les éléments suivants gardent leur propre licence :
+- texte du Coran : Tanzil Quran Text (Uthmani, version 1.1), Tanzil Project, CC BY 3.0, https://tanzil.net ;
+- fichier traduction.json : tiré de quran-json, CC BY-SA 4.0 ;
+- traduction : Muhammad Hamidullah ;
+- pages et calligraphie : Mushaf de Médine, Complexe du Roi Fahd, https://dm.qurancomplex.gov.sa/en/?p=138 ;
+- récitation mot à mot : QuranHive, CC BY 4.0 ;
+- nombre d'occurrences : Quranic Arabic Corpus ;
+- polices : Source Sans 3, Noto Naskh Arabic, Amiri Quran (modifiée et renommée Fahm Naskh), SIL OFL 1.1.
