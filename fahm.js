@@ -224,9 +224,12 @@ ${C.modules.map(m => { const e = lecs(m.id).flatMap(l => l.el).filter(i => tous.
 <h2 class="esp">Hors ligne</h2><p>Toujours disponibles : les leçons, les exercices, le son des mots, le texte du Coran et sa traduction.</p>${SITE && 'serviceWorker' in navigator ? `<p class="s" style="margin:8px 0 12px">Tu peux ajouter :</p>${Object.entries(PAQ).map(([k, [t, p]]) => `<button class="ca on" data-hl="${k}"><span class="tx"><h3>${t}</h3></span><span class="s">${p}</span></button>`).join('')}<p class="s" style="margin:10px 0 24px">${gardes.size ? `${pl(gardes.size, 'sourate')} à écouter hors ligne, ${poidsG()} Mo. <button class="t" data-go="videS">Tout retirer</button>` : 'Pour écouter une sourate hors ligne : Sourates, Écouter, puis « Garder ».'}</p>` : '<p class="s" style="margin:8px 0 24px">Cet aperçu ne marche pas sans connexion. Le mode hors ligne s’active sur le site Fahm, une fois l’appli ajoutée à l’écran d’accueil.</p>'}
 <details><summary>Sauvegarder ma progression</summary><div class="pile" style="padding-bottom:18px"><button class="b b2" data-go="export">Copier ma sauvegarde</button><textarea class="fi" id="imp" rows="3" placeholder="Colle ici une sauvegarde" aria-label="Sauvegarde à restaurer"></textarea><button class="b b2" data-go="import">Restaurer</button><p class="s" id="avis" role="status"></p></div></details>
 <details><summary>Sources et licences</summary><div style="padding-bottom:18px">${C.sources.map(([a, b, u]) => `<p style="margin-top:10px"><b>${a}</b><br><span class="s">${b}${u ? ` <a href="${u}" target="_blank" rel="noopener" style="color:var(--p)">${u.replace('https://', '')}</a>` : ''}</span></p>`).join('')}<p class="s" style="margin-top:12px">Appli gratuite et sans but lucratif. Vente interdite.</p></div></details>
-`;
+
+<p class="s ver">Version : ${VERSION}</p>`;
   }
 };
+/* À augmenter de 1 à chaque mise en ligne : l’élève s’en sert pour savoir s’il a la dernière version */
+const VERSION = 15;
 const SOU = window.SOURATES;
 function dessiner() {
   $('#vue').innerHTML = `<div class="page en">${E[ecran]()}</div>`;

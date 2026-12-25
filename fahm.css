@@ -169,3 +169,5 @@ body{accent-color:var(--p)}.esp{margin:28px 0 10px}.cen{display:flex;justify-con
 /* Chercher une lettre dans un verset */
 #rep{padding:20px 8px 12px!important;gap:10px;cursor:pointer}#rep .m{max-width:100%;height:auto;touch-action:manipulation}#rep rect{stroke-width:1.4;fill-opacity:.2}#rep .choi{fill:var(--o);stroke:var(--o);fill-opacity:.3}#rep .bon{fill:var(--ok);stroke:var(--ok)}#rep .oub{fill:none;stroke:var(--a);stroke-width:2;stroke-dasharray:4 2.5}#rep .fau{fill:var(--g);stroke:var(--g)}
 .lg{display:inline-block;padding:2px 10px;border-radius:8px;margin:0 3px}.lg.oub{border:2px dashed var(--a)}.lg.fau{border:2px solid var(--g)}#val[disabled]{opacity:.45}
+
+.ver{text-align:center;margin:26px 0 6px;user-select:text;-webkit-user-select:text}
