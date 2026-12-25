@@ -2,7 +2,7 @@
 (function (g) {
   const C = g.CONTENU, R = C.reglages, CLE = 'fahm2', ANC = 'fahm1';
   const jour = (n = 0) => { const d = new Date(g.__jour ? g.__jour + 'T12:00' : Date.now()); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const vide = () => ({ v: 2, el: {}, le: {}, conf: {}, jours: {}, son: true, conv: 0 });
+  const vide = () => ({ v: 2, el: {}, le: {}, conf: {}, jours: {}, son: true, conv: 0, theme: 'clair' });
   let S = vide();
   const lire = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
@@ -14,16 +14,19 @@
     for (const m in C.mots) if (srs['w' + C.mots[m].anc]?.b > 0) met('m:' + m);
     S.conv = n; return n;
   }
-  function charger() { const s = lire(CLE); if (s && s.v === 2) S = { ...vide(), ...s }; else { S = vide(); const a = lire(ANC); if (a) convertir(a); sauver(); } }
+  function charger() { const s = lire(CLE); if (s && s.v === 2) S = { ...vide(), ...s }; else { S = vide(); const a = lire(ANC); if (a) convertir(a); sauver(); } reprendre(); }
+  /* Découpage en une leçon par lettre : ce qui était acquis reste acquis. */
+  function reprendre() { C.lecons.forEach(l => { if (S.le[l.id]?.fait || !l.el.every(i => vaut(i, 'acquis'))) return; if (!l.comp || (l.id === 'let-f1' && S.le['let-1'])) (S.le[l.id] = S.le[l.id] || {}).fait = 1; }); }
   const statut = id => { const e = S.el[id]; if (!e) return 'nouveau'; if (!e.j.length) return 'encours'; if (!e.last) return 'oublie'; return e.j.length >= R.joursPourMaitrise ? 'maitrise' : 'acquis'; };
   const vaut = (id, niv) => { const s = statut(id); return niv === 'maitrise' ? s === 'maitrise' : s === 'maitrise' || s === 'acquis'; };
   const lecon = id => C.lecons.find(l => l.id === id);
   /* Ce qui manque pour ouvrir une leçon. Une leçon déjà ouverte ne se referme jamais. */
   const manque = l => l.pre.flatMap(p => p.el.filter(i => !vaut(i, p.niveau)).map(i => ({ id: i, niveau: p.niveau, statut: statut(i) })));
-  const ouverte = l => !!S.le[l.id]?.ouv || !manque(l).length;
+  const ouverte = l => !!S.le[l.id]?.ouv || !manque(l).length || !!(l.lettre && S.el[l.el[0]]);
   const aRappeler = l => manque(l).map(m => m.id);
   function ouvrir(l) { (S.le[l.id] = S.le[l.id] || {}).ouv = 1; sauver(); }
-  const faite = l => l.el.every(i => vaut(i, 'acquis'));
+  const faite = l => !!S.le[l.id]?.fait || l.el.every(i => vaut(i, l.comp ? 'maitrise' : 'acquis'));
+  const finir = l => { (S.le[l.id] = S.le[l.id] || {}).fait = 1; sauver(); };
   const part = els => els.reduce((n, i) => n + ({ maitrise: 1, acquis: .6, oublie: .3, encours: .15 }[statut(i)] || 0), 0) / els.length;
   /* res : { id: {ok, n} } ; test : vrai pour un test de niveau */
   function noter(res, test) {
@@ -48,12 +51,12 @@
   function serie() { let n = 0, i = S.jours[jour()] ? 0 : -1; while (S.jours[jour(i)]) { n++; i--; } return n; }
   /* Contrôle : prérequis inexistants, jamais enseignés, ou en boucle */
   function controler(L = C.lecons) {
-    const err = [], ens = {}; L.forEach(l => l.el.forEach(i => { if (!existe(i)) err.push(l.id + ' : élément inconnu ' + i); ens[i] = l.id; }));
+    const err = [], ens = {}; L.forEach(l => l.el.forEach(i => { if (!existe(i)) err.push(l.id + ' : élément inconnu ' + i); ens[i] = ens[i] || l.id; }));
     L.forEach(l => l.pre.forEach(p => p.el.forEach(i => { if (!ens[i]) err.push(l.id + ' : ' + i + ' n’est enseigné nulle part'); })));
-    const vu = {}; const va = (id, ch) => { if (ch.includes(id)) { err.push('boucle : ' + [...ch, id].join(' → ')); return; } if (vu[id]) return; const l = L.find(x => x.id === id); l.pre.forEach(p => p.el.forEach(i => ens[i] && va(ens[i], [...ch, id]))); vu[id] = 1; }; L.forEach(l => va(l.id, []));
+    const vu = {}; const va = (id, ch) => { if (ch.includes(id)) { err.push('boucle : ' + [...ch, id].join(' → ')); return; } if (vu[id]) return; const l = L.find(x => x.id === id); l.pre.forEach(p => p.el.forEach(i => ens[i] && va(ens[i], [...ch, id]))); vu[id] = 1; }; L.filter(l => !l.comp).forEach(l => va(l.id, []));
     L.filter(l => l.module === 'grammaire').forEach(l => l.el.filter(i => i[0] === 'r').forEach(i => C.regles[i.slice(2)].paires.flat().forEach(c => { const m = Object.keys(C.mots).find(k => C.mots[k].ex.includes(c)); if (!m || !l.pre.some(p => p.el.includes('m:' + m))) err.push(l.id + ' : mot non exigé ' + c); })));
     return err;
   }
-  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, vaut, lecon, manque, ouverte, aRappeler, ouvrir, faite, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
+  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, vaut, lecon, manque, ouverte, aRappeler, ouvrir, faite, finir, reprendre, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
   g.M = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
