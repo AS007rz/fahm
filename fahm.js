@@ -39,6 +39,8 @@ document.addEventListener('pointerdown', e => { const u = e.target.closest?.('#v
 document.addEventListener('pointermove', e => { if (!gl) return; const x = e.clientX - gl.x, y = e.clientY - gl.y; if (gl.l === null && Math.hypot(x, y) > 8) gl.l = Math.abs(x) > Math.abs(y); if (!gl.l) return; gl.dx = x; glisse = 1; gl.u.style.setProperty('--dx', x * .8 + 'px'); gl.u.style.setProperty('--op', Math.max(.25, 1 - Math.abs(x) / 260)); gl.u.classList.add('tire'); });
 const lacher = e => { if (!gl) return; const { u, dx, l } = gl; gl = null; if (!l) return; u.classList.remove('tire'); u.style.removeProperty('--dx'); u.style.removeProperty('--op'); if (e.type === 'pointerup' && Math.abs(dx) > 36) tournerM(dx < 0 ? 1 : -1, dx < 0 ? 'vg' : 'vd'); setTimeout(() => { glisse = 0; }, 60); };
 document.addEventListener('pointerup', lacher); document.addEventListener('pointercancel', lacher);
+/* Clic sur un point : aller directement à ce mot */
+document.addEventListener('click', e => { const p = !glisse && e.target.closest?.('#vit .pj i'); if (!p) return; e.stopPropagation(); e.preventDefault(); const d = [...p.parentNode.children].indexOf(p) - M.S.mj.i; if (d) tournerM(d, d > 0 ? 'vg' : 'vd'); else touche = Date.now(); }, true);
 document.addEventListener('click', e => { if (glisse && e.target.closest?.('#vit')) { e.stopPropagation(); e.preventDefault(); glisse = 0; } }, true);
 document.addEventListener('keydown', e => { if (!e.target.closest?.('#vit') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); tournerM(e.key === 'ArrowRight' ? 1 : -1, 'fo'); $('#vit .une').focus(); });
 setInterval(() => { if (ecran !== 'parcours' || document.hidden || !$('#jeu').hidden || !$('#mus').hidden || $('#pageM') || Date.now() - touche < 20000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const z = $('#vit'); if (!z) return; rangMot(1); z.innerHTML = vitrine(); z.classList.remove('fo'); void z.offsetWidth; z.classList.add('fo'); }, 9000);
@@ -234,7 +236,7 @@ ${C.modules.map(m => { const e = lecs(m.id).flatMap(l => l.el).filter(i => tous.
   }
 };
 /* À augmenter de 1 à chaque mise en ligne : l’élève s’en sert pour savoir s’il a la dernière version */
-const VERSION = 19;
+const VERSION = 20;
 const SOU = window.SOURATES;
 function dessiner() {
   $('#vue').innerHTML = `<div class="page en">${E[ecran]()}</div>`;
