@@ -22,10 +22,12 @@
   const lecon = id => C.lecons.find(l => l.id === id);
   /* Ce qui manque pour ouvrir une leçon. Une leçon déjà ouverte ne se referme jamais. */
   const manque = l => l.pre.flatMap(p => p.el.filter(i => !vaut(i, p.niveau)).map(i => ({ id: i, niveau: p.niveau, statut: statut(i) })));
-  const ouverte = l => !!S.le[l.id]?.ouv || !manque(l).length || !!(l.lettre && S.el[l.el[0]]);
+  /* Catégories : chacune s’ouvre après une leçon précise. Ce qui a déjà été commencé reste ouvert, et qui connaît toutes les lettres passe. */
+  const porte = m => { const p = (C.portes || {})[m]; if (!p || S.le[p]?.fait) return true; if (C.lecons.some(l => l.module === m && l.el.some(i => S.el[i])) || (m === 'ecriture' && S.ex && Object.keys(S.ex).length)) return true; return p.startsWith('let') && C.familles.every(f => f.l.every(k => vaut('l:' + k, 'acquis'))); };
+  const ouverte = l => porte(l.module) && deja(l), deja = l => !!S.le[l.id]?.ouv || (!manque(l).length && (!l.ex || !!S.le[l.ex]?.fait)) || !!(l.lettre && S.el[l.el[0]]);
   const aRappeler = l => manque(l).map(m => m.id);
   function ouvrir(l) { (S.le[l.id] = S.le[l.id] || {}).ouv = 1; sauver(); }
-  const faite = l => !!S.le[l.id]?.fait || l.el.every(i => vaut(i, l.comp ? 'maitrise' : 'acquis'));
+  const faite = l => !!S.le[l.id]?.fait || !l.exam && l.el.every(i => vaut(i, l.comp ? 'maitrise' : 'acquis'));
   const finir = l => { (S.le[l.id] = S.le[l.id] || {}).fait = 1; sauver(); };
   const part = els => els.reduce((n, i) => n + ({ maitrise: 1, acquis: .6, oublie: .3, encours: .15 }[statut(i)] || 0), 0) / els.length;
   /* res : { id: {ok, n} } ; test : vrai pour un test de niveau */
@@ -47,7 +49,7 @@
   const distinguer = (a, b) => { const k = [a, b].sort().join('|'); if (S.conf[k]) { S.conf[k] -= .5; if (S.conf[k] <= 0) delete S.conf[k]; sauver(); } };
   const confusions = () => Object.entries(S.conf).sort((a, b) => b[1] - a[1]).map(e => e[0].split('|'));
   const dues = () => Object.keys(S.el).filter(i => existe(i) && S.el[i].due <= jour()).sort((a, b) => S.el[a].last - S.el[b].last || (S.el[a].due < S.el[b].due ? -1 : 1));
-  const existe = i => { const [t, k] = [i[0], i.slice(2)]; return !!({ l: C.lettres, s: C.signes, m: C.mots, r: C.regles }[t] || {})[k]; };
+  const existe = i => { const [t, k] = [i[0], i.slice(2)]; return !!({ l: C.lettres, s: C.signes, m: C.mots, r: C.regles, n: C.notions }[t] || {})[k]; };
   function serie() { let n = 0, i = S.jours[jour()] ? 0 : -1; while (S.jours[jour(i)]) { n++; i--; } return n; }
   /* Contrôle : prérequis inexistants, jamais enseignés, ou en boucle */
   function controler(L = C.lecons) {
@@ -57,6 +59,6 @@
     L.filter(l => l.module === 'grammaire').forEach(l => l.el.filter(i => i[0] === 'r').forEach(i => C.regles[i.slice(2)].paires.flat().forEach(c => { const m = Object.keys(C.mots).find(k => C.mots[k].ex.includes(c)); if (!m || !l.pre.some(p => p.el.includes('m:' + m))) err.push(l.id + ' : mot non exigé ' + c); })));
     return err;
   }
-  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, vaut, lecon, manque, ouverte, aRappeler, ouvrir, faite, finir, reprendre, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
+  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, vaut, lecon, manque, ouverte, porte, aRappeler, ouvrir, faite, finir, reprendre, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
   g.M = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
