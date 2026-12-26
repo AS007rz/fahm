@@ -1,11 +1,21 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Fahm, comprendre le Coran</title>
-<meta name="description" content="Appli gratuite pour apprendre à lire, écrire et comprendre l’arabe du Coran, dans l’écriture du mushaf. Pour francophones débutants.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a2c1a">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fahm"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<script>(function(){var t='clair';try{t=JSON.parse(localStorage.getItem('fahm2')||'{}').theme||t}catch(e){}document.documentElement.dataset.mode=t==='sombre'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'})()</script>
-<link rel="stylesheet" href="fahm.css"></head>
-<body><main id="vue"></main><nav id="nav" aria-label="Navigation"></nav><div id="jeu" hidden></div><div id="mus" role="dialog" aria-label="Page du Coran" hidden></div><div id="lec" role="region" aria-label="Récitation" hidden></div>
-<script src="contenu.js"></script><script src="lettres.js"></script><script src="notions.js"></script><script src="phonetique.js"></script><script src="sons.js"></script><script src="sourates.js"></script><script src="pages.js"></script><script src="voix.data.js"></script><script src="voix.js"></script><script src="moteur.js"></script><script src="fahm.js"></script><script defer src="sons2.js"></script><script defer src="sons3.js"></script><script defer src="sons4.js"></script><script defer src="sons5.js"></script><script defer src="sons6.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fahm a changé d’adresse</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a2c1a"><meta name="referrer" content="origin">
+<link rel="canonical" href="https://fahm-coran.github.io/"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>@font-face{font-family:F;src:url(fonts/source-sans-3-latin-400-normal.woff2);font-weight:400}@font-face{font-family:F;src:url(fonts/source-sans-3-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#4a2c1a;color:#fff5e4;font:400 18px/1.5 F,sans-serif;padding:24px}main{max-width:440px;width:100%}h1{font-size:28px;line-height:1.2;margin:0 0 12px}p{margin:0 0 18px}a,button{display:block;width:100%;text-align:center;border-radius:12px;padding:16px;font:700 18px F,sans-serif;text-decoration:none;cursor:pointer}a{background:#e2b55c;color:#2b170c}button{background:none;color:#fff5e4;border:1.5px solid #e2b55c;margin-top:12px}small{display:block;margin-top:18px;font-size:16px;opacity:.85}[hidden]{display:none}</style></head>
+<body><main><h1>Fahm a changé d’adresse</h1>
+<p>L’appli est maintenant sur <b>fahm-coran.github.io</b>.</p>
+<a id="go" href="https://fahm-coran.github.io/">Ouvrir le nouveau Fahm</a>
+<button id="cp" hidden>Copier ma sauvegarde</button>
+<small id="av" role="status"></small>
+<small id="ios" hidden>Sur iPhone : ouvre la nouvelle adresse dans Safari, puis Partager, « Sur l’écran d’accueil ». Tu peux ensuite supprimer l’ancienne icône. Pour garder ta progression, copie ta sauvegarde ici, puis colle-la dans les Réglages du nouveau Fahm.</small></main>
+<script>
+(function(){var N='https://fahm-coran.github.io/',s=null,$=function(i){return document.getElementById(i)};
+try{s=localStorage.getItem('fahm2');var o=JSON.parse(s||'null');if(!o||o.v!==2||!o.el||!Object.keys(o.el).length)s=null}catch(e){s=null}
+var u=N+(s?'#reprise='+encodeURIComponent(s):'');$('go').href=u;
+if(s){$('cp').hidden=false;$('cp').onclick=function(){navigator.clipboard.writeText(s).then(function(){$('av').textContent='Sauvegarde copiée. Colle-la dans une note.'},function(){$('av').textContent='La copie n’a pas marché. Réessaie.'})}}
+if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(x.scope.indexOf('/fahm/')>0)x.unregister()})});
+var app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(app)$('ios').hidden=false;else setTimeout(function(){location.replace(u)},1200)})()
+</script></body></html>
